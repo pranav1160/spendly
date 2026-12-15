@@ -102,7 +102,48 @@ def privacy():
 
 @app.route("/profile")
 def profile():
-    return "Profile page — coming in Step 4"
+    if not session.get("user_id"):
+        return redirect(url_for("login"))
+
+    # Hardcoded data for the Step 4 UI; Step 5 replaces this with DB queries.
+    user = {
+        "name": "Demo User",
+        "email": "demo@spendly.com",
+        "initials": "DU",
+        "member_since": "January 2026",
+    }
+    transactions = [
+        {"date": "23 Dec 2026", "description": "Dinner out", "category": "Food", "amount": 380.00},
+        {"date": "19 Dec 2026", "description": "Miscellaneous", "category": "Other", "amount": 300.00},
+        {"date": "15 Dec 2026", "description": "New shoes", "category": "Shopping", "amount": 2300.00},
+        {"date": "11 Dec 2026", "description": "Movie night", "category": "Entertainment", "amount": 900.00},
+        {"date": "08 Dec 2026", "description": "Pharmacy", "category": "Health", "amount": 650.00},
+        {"date": "05 Dec 2026", "description": "Electricity bill", "category": "Bills", "amount": 1800.00},
+        {"date": "04 Dec 2026", "description": "Metro card top-up", "category": "Transport", "amount": 120.00},
+        {"date": "02 Dec 2026", "description": "Groceries", "category": "Food", "amount": 450.00},
+    ]
+    categories = [
+        {"name": "Shopping", "total": 2300.00},
+        {"name": "Bills", "total": 1800.00},
+        {"name": "Entertainment", "total": 900.00},
+        {"name": "Food", "total": 830.00},
+        {"name": "Health", "total": 650.00},
+        {"name": "Other", "total": 300.00},
+        {"name": "Transport", "total": 120.00},
+    ]
+    stats = {
+        "total_spent": sum(t["amount"] for t in transactions),
+        "transaction_count": len(transactions),
+        "top_category": categories[0]["name"],
+    }
+    return render_template(
+        "profile.html",
+        user=user,
+        stats=stats,
+        transactions=transactions,
+        categories=categories,
+        max_total=categories[0]["total"],
+    )
 
 
 @app.route("/expenses/add")
